@@ -1,4 +1,4 @@
-# TABLE2LATEX-450K
+# TABLE2LATEX-450K-scripts
 
 TABLE2LATEX-450K is a large dataset consisting of around 450K table images paired with corresponding LaTeX sources, to facilitate developing end-to-end trained systems for scientific table recognition. In this public repo we only provide related scripts.
 
@@ -7,46 +7,46 @@ TABLE2LATEX-450K is a large dataset consisting of around 450K table images paire
 ```
 TABLE2LATEX-450K-scripts
 |-- pretrained_model
-|    -- lr_0.05_hidden_256_hp_2
-|        -- model_latest A pretrained model on this dataset.
+|   `-- lr_0.05_hidden_256_hp
+|       `-- model_latest A pretrained model on this dataset.
 |-- test
 |   |-- dispatch_test.py Evaluate the pretrained model on multiple GPUs.
-|    -- aggregate_results.py Collect the results from dispatch_test.py into a single file.
+|   `-- aggregate_results.py Collect the results from dispatch_test.py into a single file.
 |-- evaluation
 |   |-- render_latex.py Renders both ground truth and recognized table LaTeX sources. Note that raw_data/im2latex_tabulars.lst shall be used as the original labels here.
 |   |-- evaluate_image.py Compare rendered ground truth with recognization results and calculate accuracy.
-|    -- evaluate_bleu.py Calculate BLEU score based on ground truth LaTeX and recognized LaTeX. Note that im2latex_tabulars.tok.lst shall be used here.
+|   `-- evaluate_bleu.py Calculate BLEU score based on ground truth LaTeX and recognized LaTeX. Note that im2latex_tabulars.tok.lst shall be used here.
 |-- collecting
 |   |-- arxiv2tabulars.py Extract tabulars from LaTeX sources. This is adapted from https://github.com/Miffyli/im2latex-dataset.
 |   |-- deduplicate.py Deduplicate.
 |   |-- split_train_val_test.py Split into train/val/test for standarized experiment setup.
-|    -- tabular2image.py Compile table LaTeX sources into images.
+|   `-- tabular2image.py Compile table LaTeX sources into images.
 |-- preprocessing
 |   |-- generate_latex_vocab.py Generate vocabulary file.
 |   |-- preprocess_filter.py Filter images based on image size and label length.
 |   |-- preprocess_images.py Crop, group, pad and downsample images.
-|    -- tokenize_tabulars.py Tokenize table LaTeX sources.
+|   `-- tokenize_tabulars.py Tokenize table LaTeX sources.
 |-- train
-|   |-- onmt opennmt library for RNN modules/optimizers. (https://github.com/OpenNMT/OpenNMT)
-|    -- src
+|   |-- onmt [OpenNMT](https://github.com/OpenNMT/OpenNMT) library for RNN modules/optimizers.
+|   `-- src
 |       |-- train.lua Entry point for training/testing.
 |       |-- model.lua Full model based on Image-to-Markup Generation with Coarse-to-Fine Attention (https://arxiv.org/pdf/1609.04938.pdf).
 |       |-- cnn.lua CNN image encoder.
-|        -- data.lua Data loader.
+|       `-- data.lua Data loader.
 |-- utils
 |   |-- LevSeq.py
 |   |-- image_utils.py
-|    -- utils.py
+|   `-- utils.py
 |-- tests
-|    -- validate_tokenization.py Validate that tokenization is reversible.
+|   `-- validate_tokenization.py Validate that tokenization is reversible.
 |-- hierarchical_labels_scripts
 |   |-- hier_tokenize.cpp Decompose LaTeX sources into two levels to get hierarchical_labels/im2latex_tabulars.hier.lst.
 |   |-- generate_latex_vocab_hier.py Generate vocab file.
 |   |-- evaluate_bleu_hier.py Evaluate BLEU by converting labels back into original space first.
 |   |-- render_latex_hier.py Render predicted LaTeX source files.
-|    -- validate_hierarchy.py Validated the decomposition is reversible and correct.
+|   `-- validate_hierarchy.py Validated the decomposition is reversible and correct.
 |-- LICENSE
- -- README.md
+`-- README.md
 ```
 
 ## Dependencies

@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__
 
 parser = argparse.ArgumentParser(description='Launch jobs')
 parser.add_argument('-model_dir', dest='model_dir',
-                    type=str, default=f'{ROOT}/pretrained_model/lr_0.05_hidden_256_hp_2/'
+                    type=str, default=f'{ROOT}/pretrained_model/lr_0.05_hidden_256_hp/'
                     )
 parser.add_argument('-image_dir', dest='image_dir',
                     type=str, default=f'{ROOT}/table_images_processed'
