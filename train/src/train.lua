@@ -37,9 +37,9 @@ cmd:text('')
 cmd:text('**Input and Output**')
 cmd:text('')
 cmd:option('-image_dir', '', [[The base directory of the image path in data-path.]])
-cmd:option('-data_path', '', [[The file containing data file names and label indexes. Format per line: image_path label_index. Note that label_index count from 0.]])
-cmd:option('-label_path', '', [[The file containing tokenized labels. Each line corresponds to a label.]])
-cmd:option('-val_data_path', '', [[The path containing validate data file names and labels. Format per line: image_path characters]])
+cmd:option('-input_list', '', [[The file containing data file names and label indexes. Format per line: image_path label_index. Note that label_index count from 0.]])
+cmd:option('-label_file', '', [[The file containing tokenized labels. Each line corresponds to a label.]])
+cmd:option('-val_input_list', '', [[The path containing validate data file names and labels. Format per line: image_path characters]])
 cmd:option('-vocab_file', '', [[Vocabulary file. A token per line.]])
 cmd:option('-model_dir', 'model', [[The directory for saving and loading model parameters (structure is not stored)]])
 cmd:option('-output_dir', 'results', [[The path to put results]])
@@ -49,7 +49,7 @@ cmd:text('')
 cmd:text('**Display**')
 cmd:text('')
 cmd:option('-steps_per_checkpoint', 10, [[Checkpointing (print perplexity, save model) per how many steps]])
-cmd:option('-log_path', 'log.txt', [[The path to put log]])
+cmd:option('-log_file', 'log.txt', [[The path to put log]])
 
 -- Optimization
 cmd:text('')
@@ -209,7 +209,7 @@ local function main()
   assert (opt.gpu_id > 0, 'Only support using GPU! Please specify a valid gpu_id.')
 
   _G.profiler = onmt.utils.Profiler.new(opt.profiler)
-  _G.logger = onmt.utils.Logger.new(opt.log_path)
+  _G.logger = onmt.utils.Logger.new(opt.log_file)
   _G.logger.mute = false
   _G.logger:info('Command Line Arguments: %s', table.concat(arg, ' ') or '')
 
@@ -263,12 +263,12 @@ local function main()
 
   -- Load Data
   _G.logger:info('Image directory: %s', opt.image_dir)
-  _G.logger:info('Loading %s data from %s', opt.phase, opt.data_path)
-  if opt.phase == 'train' and (not paths.filep(opt.label_path)) then
-      _G.logger:error('Label file %s does not exist!', opt.label_path)
+  _G.logger:info('Loading %s data from %s', opt.phase, opt.input_list)
+  if opt.phase == 'train' and (not paths.filep(opt.label_file)) then
+      _G.logger:error('Label file %s does not exist!', opt.label_file)
       os.exit(1)
   end
-  local trainData = DataLoader(opt.image_dir, opt.data_path, opt.label_path, opt.max_image_height, opt.max_image_width, opt.max_num_tokens)
+  local trainData = DataLoader(opt.image_dir, opt.input_list, opt.label_file, opt.max_image_height, opt.max_image_width, opt.max_num_tokens)
   local dataPath = paths.concat(opt.model_dir, string.format('model_%d-data', model.numSteps or 0))
   if opt.load_model and paths.filep(dataPath) and opt.phase == 'train' then
     _G.logger:info('Loading data state from %s', dataPath)
@@ -277,8 +277,8 @@ local function main()
   _G.logger:info('Loaded')
   local valData
   if opt.phase == 'train' then
-    _G.logger:info('Loading validation data from %s', opt.val_data_path)
-    valData = DataLoader(opt.image_dir, opt.val_data_path, opt.label_path, opt.max_image_height, opt.max_image_width, opt.max_num_tokens)
+    _G.logger:info('Loading validation data from %s', opt.val_input_list)
+    valData = DataLoader(opt.image_dir, opt.val_input_list, opt.label_file, opt.max_image_height, opt.max_image_width, opt.max_num_tokens)
     _G.logger:info('Loaded')
   end
 

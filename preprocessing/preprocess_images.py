@@ -38,7 +38,7 @@ def process_args(args):
                         type=float, default=2.,
                         help=('The ratio of downsampling, default=2.0.'
                         ))
-    parser.add_argument('--log-path', dest="log_path",
+    parser.add_argument('--log-file', dest="log_file",
                         type=str, default='preprocesslog.txt',
                         help=('Log file path, default=preprocesslog.txt' 
                         ))
@@ -65,7 +65,7 @@ def main(args):
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)-15s %(name)-5s %(levelname)-8s %(message)s',
-        filename=parameters.log_path)
+        filename=parameters.log_file)
 
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)

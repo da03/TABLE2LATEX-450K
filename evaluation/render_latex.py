@@ -13,15 +13,15 @@ TIMEOUT = 10
 def process_args(args):
     parser = argparse.ArgumentParser(description='Render latex tables for comparison. Note that we need to render both the predicted results, and the original tabulars, since we need to make sure the same environment of rendering is used.')
 
-    parser.add_argument('--result-path', dest='result_path',
+    parser.add_argument('--result-file', dest='result_file',
                         type=str, required=True,
-                        help=('Result file containing <img_path> <label_gold> <label_pred> <score_pred> <score_gold> per line. This should be set to the output file of the model.'
+                        help=('Result file containing <img_path> <label_pred> per line. This should be set to the output file of the model.'
                         ))
-    parser.add_argument('--data-path', dest='data_path',
+    parser.add_argument('--input-list', dest='input_list',
                         type=str, required=True,
                         help=('Input file which contains the samples to be evaluated. The format is <img_path> <label_idx> per line.'
                         ))
-    parser.add_argument('--label-path', dest='label_path',
+    parser.add_argument('--label-file', dest='label_file',
                         type=str, required=True,
                         help=('Gold label file which contains a formula per line. Note that this does not necessarily need to be tokenized, and for comparing against the gold standard, the original (un-preprocessed) label file shall be used.'
                         ))
@@ -39,7 +39,7 @@ def process_args(args):
                         type=int, default=96,
                         help=('Number of threads, default=96.'
                         ))
-    parser.add_argument('--log-path', dest="log_path",
+    parser.add_argument('--log-file', dest="log_file",
                         type=str, default='log.txt',
                         help=('Log file path, default=log.txt' 
                         ))
@@ -51,7 +51,7 @@ def main(args):
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)-15s %(name)-5s %(levelname)-8s %(message)s',
-        filename=parameters.log_path)
+        filename=parameters.log_file)
 
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)
@@ -61,13 +61,13 @@ def main(args):
 
     logging.info('Script being executed: %s'%__file__)
    
-    result_path = parameters.result_path
-    data_path = parameters.data_path
-    label_path = parameters.label_path
+    result_file = parameters.result_file
+    input_list = parameters.input_list
+    label_file = parameters.label_file
     output_dir = parameters.output_dir
-    assert os.path.exists(label_path), label_path
-    assert os.path.exists(result_path), result_path
-    assert os.path.exists(data_path), data_path
+    assert os.path.exists(label_file), label_file
+    assert os.path.exists(result_file), result_file
+    assert os.path.exists(input_list), input_list
 
     pred_dir = os.path.join(output_dir, 'images_pred')
     gold_dir = os.path.join(output_dir, 'images_gold')
@@ -76,9 +76,9 @@ def main(args):
             os.makedirs(dirname)
 
 
-    tabulars = [item.split('\t',1)[1] for item in open(label_path).readlines()]
+    tabulars = [item.split('\t',1)[1] for item in open(label_file).readlines()]
     lines = []
-    with open(result_path) as fin:
+    with open(result_file) as fin:
         for line in fin:
             items = line.strip().split('\t')
             if len(items) == 2:
@@ -88,7 +88,7 @@ def main(args):
             else:
                 continue
             lines.append((img_path, detokenize(label_pred.strip().split(' ')), os.path.join(pred_dir, img_path), parameters.replace))
-    with open(data_path) as fin:
+    with open(input_list) as fin:
         for line in fin:
             img_path, line_idx = line.strip().split()
             lines.append((img_path, tabulars[int(line_idx)].replace(NEWLINE, '\n'), os.path.join(gold_dir, img_path), parameters.replace))

@@ -17,7 +17,7 @@ def process_args(args):
                         help=('Images directory containing the rendered images. A subfolder with name "images_gold" for the rendered gold images, and a subfolder "images_pred" must be created beforehand by using scripts/evaluation/render_latex.py.'
                         ))
 
-    parser.add_argument('--log-path', dest="log_path",
+    parser.add_argument('--log-file', dest="log_file",
                         type=str, default='log.txt',
                         help=('Log file path, default=log.txt' 
                         ))
@@ -43,7 +43,7 @@ def main(args):
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)-15s %(name)-5s %(levelname)-8s %(message)s',
-        filename=parameters.log_path)
+        filename=parameters.log_file)
 
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)

@@ -2,19 +2,19 @@ import os, sys, copy, argparse, shutil, pickle, subprocess, logging
 
 def process_args(args):
     parser = argparse.ArgumentParser(description='Evaluate BLEU score')
-    parser.add_argument('--result-path', dest='result_path',
+    parser.add_argument('--result-file', dest='result_file',
                         type=str, required=True,
-                        help=('Result file containing <img_path> <label_gold> <label_pred> <score_pred> <score_gold> per line. This should be set to the output file of the model.'
+                        help=('Result file containing <img_path> <label_pred> per line. This should be set to the output file of the model.'
                         ))
-    parser.add_argument('--data-path', dest='data_path',
+    parser.add_argument('--input-list', dest='input-list',
                         type=str, required=True,
                         help=('Input file which contains the samples to be evaluated. The format is <img_path> <label_idx> per line.'
                         ))
-    parser.add_argument('--label-path', dest='label_path',
+    parser.add_argument('--label-file', dest='label_file',
                         type=str, required=True,
                         help=('Gold label file which contains a tokenized formula per line.'
                         ))
-    parser.add_argument('--log-path', dest="log_path",
+    parser.add_argument('--log-file', dest="log_file",
                         type=str, default='log.txt',
                         help=('Log file path, default=log.txt' 
                         ))
@@ -30,7 +30,7 @@ def main(args):
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)-15s %(name)-5s %(levelname)-8s %(message)s',
-        filename=parameters.log_path)
+        filename=parameters.log_file)
 
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)
@@ -40,17 +40,17 @@ def main(args):
 
     logging.info('Script being executed: %s'%__file__)
    
-    label_path = parameters.label_path
-    data_path = parameters.data_path
-    result_path = parameters.result_path
-    assert os.path.exists(label_path), 'Label file %s not found'%label_path
-    assert os.path.exists(data_path), 'Data file %s not found'%data_path
-    assert os.path.exists(result_path), 'Result file %s not found'%result_path
+    label_file = parameters.label_file
+    input-list = parameters.input-list
+    result_file = parameters.result_file
+    assert os.path.exists(label_file), 'Label file %s not found'%label_file
+    assert os.path.exists(input-list), 'Data file %s not found'%input-list
+    assert os.path.exists(result_file), 'Result file %s not found'%result_file
 
     labels_tmp = {}
     labels = {}
-    with open(label_path) as flabel:
-        with open(data_path) as fdata:
+    with open(label_file) as flabel:
+        with open(input-list) as fdata:
             line_idx = 0
             for line in flabel:
                 labels_tmp[line_idx] = line.strip()
@@ -60,7 +60,7 @@ def main(args):
                 labels[img_path] = labels_tmp[int(idx)]
 
     results = {}
-    with open(result_path) as fin:
+    with open(result_file) as fin:
         for line_idx,line in enumerate(fin):
             if line_idx % 1000 == 0:
                 print (line_idx)

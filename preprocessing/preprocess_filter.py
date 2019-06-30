@@ -12,11 +12,11 @@ def process_args(args):
                         type=str, default='tabular_images_processed',
                         help=('Directory containing processed images.'
                         ))
-    parser.add_argument('--data-path', dest='data_path',
+    parser.add_argument('--input-list', dest='input_list',
                         type=str, required=True,
                         help=('Input file path containing <label_idx> <img_path> <mode> per line. Note that <img_path> does not contain postfix.'
                         ))
-    parser.add_argument('--output-path', dest='output_path',
+    parser.add_argument('--output-file', dest='output_file',
                         type=str, required=True,
                         help=('Output file path containing <img_path> <label_idx> per line. Note that <img_path> does contain postfix. If filter flag is set, then the output file may have less lines than original file.'
                         ))
@@ -26,11 +26,11 @@ def process_args(args):
                         help=('Number of threads, default=96j.'
                         ))
 
-    parser.add_argument('--flat-label-path', dest='flat_label_path',
+    parser.add_argument('--flat-label-file', dest='flat_label_file',
                         type=str, default='im2latex_tabulars.tok.lst',
                         help=('Input label path containing <formula> per line. This is required if filter flag is set, and data point with blank formulas will be discarded.'
                         ))
-    parser.add_argument('--hier-label-path', dest='hier_label_path',
+    parser.add_argument('--hier-label-file', dest='hier_label_file',
                         type=str, default='im2latex_tabulars.hier.lst',
                         help=('Input label path containing <formula> per line. This is required if filter flag is set, and data point with blank formulas will be discarded.'
                         ))
@@ -59,7 +59,7 @@ def process_args(args):
                         type=int, default=40,
                         help=('If filter flag is set, formulas with more than max-tokens tokens will be discarded in the output file.'
                         ))
-    parser.add_argument('--log-path', dest="log_path",
+    parser.add_argument('--log-file', dest="log_file",
                         type=str, default='preprocesslog.txt',
                         help=('Log file path, default=preprocesslog.txt' 
                         ))
@@ -120,7 +120,7 @@ def main(args):
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)-15s %(name)-5s %(levelname)-8s %(message)s',
-        filename=parameters.log_path)
+        filename=parameters.log_file)
 
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)
@@ -129,22 +129,22 @@ def main(args):
     logging.getLogger('').addHandler(console)
 
     logging.info('Script being executed: %s'%__file__)
-    data_path = parameters.data_path
-    output_path = parameters.output_path
+    input_list = parameters.input_list
+    output_file = parameters.output_file
     image_dir = parameters.image_dir
 
     num_discard = 0
     num_nonexist = 0
 
     if parameters.filter:
-        assert os.path.isfile(parameters.flat_label_path), parameters.flat_label_path
-        flat_labels = open(parameters.flat_label_path).readlines()
-        assert os.path.isfile(parameters.hier_label_path), parameters.hier_label_path
-        hier_labels = open(parameters.hier_label_path).readlines()
+        assert os.path.isfile(parameters.flat_label_file), parameters.flat_label_file
+        flat_labels = open(parameters.flat_label_file).readlines()
+        assert os.path.isfile(parameters.hier_label_file), parameters.hier_label_file
+        hier_labels = open(parameters.hier_label_file).readlines()
 
     datapoints = []
     datapoints_out = []
-    with open(data_path, 'r') as fdata:
+    with open(input_list, 'r') as fdata:
         for line in fdata:
             line_strip = line.strip()
             if len(line_strip) > 0:
@@ -160,7 +160,7 @@ def main(args):
                 datapoints.append((img_path, line_idx, flat_label, hier_label))
 
     datapoints = datapoints
-    with open(output_path, 'w') as fout:
+    with open(output_file, 'w') as fout:
         if not parameters.filter:
             datapoints_out = datapoints
         else:

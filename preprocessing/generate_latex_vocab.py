@@ -7,7 +7,7 @@ def process_args(args):
                         type=str, required=True,
                         help=('Input file containing <img_name> <line_idx> per line. This should be the file used for training.'
                         ))
-    parser.add_argument('--label-path', dest='label_path',
+    parser.add_argument('--label-file', dest='label_file',
                         type=str, required=True,
                         help=('Input file containing a tokenized formula per line.'
                         ))
@@ -19,7 +19,7 @@ def process_args(args):
                         type=int, default=1,
                         help=('If the number of occurences of a token is less than (including) the threshold, then it will be excluded from the generated vocabulary.'
                         ))
-    parser.add_argument('--log-path', dest="log_path",
+    parser.add_argument('--log-file', dest="log_file",
                         type=str, default='log.txt',
                         help=('Log file path, default=log.txt' 
                         ))
@@ -31,7 +31,7 @@ def main(args):
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)-15s %(name)-5s %(levelname)-8s %(message)s',
-        filename=parameters.log_path)
+        filename=parameters.log_file)
 
     console = logging.StreamHandler()
     console.setLevel(logging.INFO)
@@ -41,12 +41,12 @@ def main(args):
 
     logging.info('Script being executed: %s'%__file__)
 
-    label_path = parameters.label_path
-    assert os.path.exists(label_path), label_path
+    label_file = parameters.label_file
+    assert os.path.exists(label_file), label_file
     data_path = parameters.data_path
     assert os.path.exists(data_path), data_path
 
-    formulas = open(label_path).readlines()
+    formulas = open(label_file).readlines()
     vocab = {}
     max_len = 0
     with open(data_path) as fin:

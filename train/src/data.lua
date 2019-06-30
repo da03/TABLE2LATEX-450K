@@ -1,8 +1,8 @@
  --[[ Load data. Adapted from https://github.com/da03/Attention-OCR/blob/master/src/data_util/data_gen.py.
  --  ARGS:
-     * `imageDir`       : string. The base directory of the image path in dataPath.
-     * `dataPath`       : string. The file containing data file names and label indexes. Format per line: imagePath[Space]labelIndex. Note that the imagePath is the relative path to imageDir. LabelIndex counts from 0.
-     * `labelPath`       : string. The file containing labels. Each line corresponds to a label.
+     * `imageDir`       : string. The base directory of the image path in inputList.
+     * `inputList`       : string. The file containing data file names and label indexes. Format per line: imagePath[Space]labelIndex. Note that the imagePath is the relative path to imageDir. LabelIndex counts from 0.
+     * `labelFile`       : string. The file containing labels. Each line corresponds to a label.
      * `maxImageHeight` : int. Maximum image height. Default: unlimited.
      * `maxImageWidth`  : int. Maximum image width. Default: unlimited.
      * `maxNumTokens`   : int. Maximum number of output tokens. Default: unlimited.
@@ -14,18 +14,18 @@ local tds = require('tds')
 
 local DataLoader = torch.class('DataLoader')
 
-function DataLoader:__init(imageDir, dataPath, labelPath, maxImageHeight, maxImageWidth, maxNumTokens)
+function DataLoader:__init(imageDir, inputList, labelFile, maxImageHeight, maxImageWidth, maxNumTokens)
   self.imageDir = imageDir
-  self.labelPath = labelPath
+  self.labelFile = labelFile
   self.maxImageHeight = maxImageHeight or math.huge
   self.maxImageWidth = maxImageWidth or math.huge
   self.maxNumTokens = maxNumTokens or math.huge
 
-  local file, err = io.open(dataPath, "r")
+  local file, err = io.open(inputList, "r")
   if err then
-    file, err = io.open(paths.concat(imageDir, dataPath), "r")
+    file, err = io.open(paths.concat(imageDir, inputList), "r")
     if err then
-      _G.logger:error('Data file %s not found', dataPath)
+      _G.logger:error('Data file %s not found', inputList)
       os.exit()
     end
   end
@@ -51,17 +51,17 @@ function DataLoader:shuffle()
   self.perm = self.perm:index(1, perm:type('torch.LongTensor'))
 end
 
-function DataLoader:load(dataPath)
-  assert(paths.filep(dataPath), string.format('Data file %s does not exist!', dataPath))
+function DataLoader:load(inputList)
+  assert(paths.filep(inputList), string.format('Data file %s does not exist!', inputList))
   local s
-  self.perm, self.cursor, self.buffer, self.epoch, s = table.unpack(torch.load(dataPath))
+  self.perm, self.cursor, self.buffer, self.epoch, s = table.unpack(torch.load(inputList))
   self.lines = onmt.utils.Table.reorder(self.lines, self.perm)
   torch.setRNGState(s)
 end
 
-function DataLoader:save(dataPath)
+function DataLoader:save(inputList)
   local s = torch.getRNGState()
-  torch.save(dataPath, {self.perm, self.cursor, self.buffer, self.epoch, s})
+  torch.save(inputList, {self.perm, self.cursor, self.buffer, self.epoch, s})
 end
 
 function DataLoader:size()
@@ -80,7 +80,7 @@ function DataLoader:nextBatch(batchSize)
       _G.logger:warning('Fails to read image file %s', imagePath)
     else
       local labelIndex = self.lines[self.cursor][2]
-      local tokenIds = labelIndexToTokenIds(labelIndex, self.labelPath)
+      local tokenIds = labelIndexToTokenIds(labelIndex, self.labelFile)
       self.cursor = self.cursor + 1
       imageData = 255.0*image.rgb2y(imageData) -- convert to greyscale
       local imageHeight, imageWidth = imageData:size(2), imageData:size(3)
@@ -170,7 +170,7 @@ function DataLoader:nextBatch(batchSize)
 end
 
 -- convert labelIndex to a list of token ids
-function labelIndexToTokenIds(labelIndex, labelPath)
+function labelIndexToTokenIds(labelIndex, labelFile)
   assert (_G.idToVocab, '_G.idToVocab must be ready before calling labelIndexToTokenIds')
   if _G.vocabToId == nil then
     _G.vocabToId = tds.Hash()
@@ -180,7 +180,7 @@ function labelIndexToTokenIds(labelIndex, labelPath)
   end
   if labelLines == nil then
     labelLines = tds.Hash()
-    local labelFile, err = io.open(labelPath, "r")
+    local labelFile, err = io.open(labelFile, "r")
     if not err then
       for line in labelFile:lines() do
         local tokenList = (onmt.utils.String.strip(line)):split('[%s]+')
