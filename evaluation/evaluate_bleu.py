@@ -6,7 +6,7 @@ def process_args(args):
                         type=str, required=True,
                         help=('Result file containing <img_path> <label_pred> per line. This should be set to the output file of the model.'
                         ))
-    parser.add_argument('--input-list', dest='input-list',
+    parser.add_argument('--input-list', dest='input_list',
                         type=str, required=True,
                         help=('Input file which contains the samples to be evaluated. The format is <img_path> <label_idx> per line.'
                         ))
@@ -41,16 +41,16 @@ def main(args):
     logging.info('Script being executed: %s'%__file__)
    
     label_file = parameters.label_file
-    input-list = parameters.input-list
+    input_list = parameters.input_list
     result_file = parameters.result_file
     assert os.path.exists(label_file), 'Label file %s not found'%label_file
-    assert os.path.exists(input-list), 'Data file %s not found'%input-list
+    assert os.path.exists(input_list), 'Data file %s not found'%input_list
     assert os.path.exists(result_file), 'Result file %s not found'%result_file
 
     labels_tmp = {}
     labels = {}
     with open(label_file) as flabel:
-        with open(input-list) as fdata:
+        with open(input_list) as fdata:
             line_idx = 0
             for line in flabel:
                 labels_tmp[line_idx] = line.strip()

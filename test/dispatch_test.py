@@ -5,7 +5,7 @@ import sys
 import os
 import subprocess
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 
 parser = argparse.ArgumentParser(description='Launch jobs')
 parser.add_argument('-model_dir', dest='model_dir',
@@ -59,7 +59,7 @@ def run(input):
             if not os.path.exists(output_dir_cur):
                 os.makedirs(output_dir_cur)
             log_file = os.path.join(output_dir_cur, 'log.txt')
-            src_dir = f'{ROOT}/scripts/train'
+            src_dir = f'{ROOT}/train'
             cmd = f'cd {src_dir}; CUDA_VISIBLE_DEVICES=%d THC_CACHING_ALLOCATOR=0 th src/train.lua -phase test -load_model -model_dir {model_dir} -gpu_id 1 -image_dir {image_dir} -input_list %s -label_file {label_file} -output_dir %s -log_file %s -beam_size 5 -max_num_tokens 1500 -batch_size %d -fp16 -max_image_width 640 -max_image_height 640 -input_feed'%(gpu, input_list, output_dir_cur, log_file, batch_size)
             print (cmd)
             ret_code = subprocess.check_call(cmd, shell=True)

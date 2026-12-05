@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Citation for TABLE2LATEX-450K."
+type: dataset
+title: "TABLE2LATEX-450K"
+authors:
+  - family-names: Deng
+    given-names: Yuntian
+  - family-names: Rosenberg
+    given-names: David
+  - family-names: Mann
+    given-names: Gideon
+repository-code: "https://github.com/da03/TABLE2LATEX-450K"
+url: "https://huggingface.co/datasets/yuntian-deng/table2latex-450k"
+preferred-citation:
+  type: conference-paper
+  authors:
+    - family-names: Deng
+      given-names: Yuntian
+    - family-names: Rosenberg
+      given-names: David
+    - family-names: Mann
+      given-names: Gideon
+  title: "Challenges in End-to-End Neural Scientific Table Recognition"
+  collection-title: "2019 International Conference on Document Analysis and Recognition (ICDAR)"
+  year: 2019
+  start: 894
+  end: 901
+  doi: "10.1109/ICDAR.2019.00148"
+  url: "https://yuntiandeng.com/papers/Deng2019ICDAR.pdf"
