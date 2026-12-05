@@ -24,6 +24,7 @@ TYPES = {name: pa.string() for name in COLUMNS - {"image", "source_index", "in_o
 TYPES.update(image=pa.struct([("bytes", pa.binary()), ("path", pa.string())]),
              source_index=pa.int64(), in_original_baseline=pa.bool_())
 PUBLICATION_METADATA = {"README.md", "CITATION.cff", "citation.bib", "LICENSE", "LICENSE.md", "LICENSE.txt"}
+PUBLICATION_EXAMPLES = {"examples/table.png", "examples/table.tex"}
 
 
 class SourceLines:
@@ -157,7 +158,8 @@ def validate(dataset, source_root, sources_path, tokens_path, image_dir,
                 require(isinstance(entry.get("rows"), int) and entry["rows"] >= 0, "Invalid shard row count")
                 shard_entries[path] = entry
             else:
-                require(path.parent == dataset and path.name in PUBLICATION_METADATA,
+                require((path.parent == dataset and path.name in PUBLICATION_METADATA)
+                        or path.relative_to(dataset).as_posix() in PUBLICATION_EXAMPLES,
                         f"Unexpected packaged file: {entry['path']}")
         require(sum(item["rows"] for item in shard_entries.values()) == sum(expected.values()),
                 "Total manifest shard rows differ from benchmark counts")
