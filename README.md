@@ -12,48 +12,35 @@ TABLE2LATEX extends [IM2LATEX](https://proceedings.mlr.press/v70/deng17a.html) f
 
 ## Example
 
-![Scientific table with two spanning group headings, mean and standard-deviation columns, and text and numerical cells.](examples/table.png)
+![ICML 2017 Table 3: six model configurations compared across ablation, training perplexity, test perplexity and image-match accuracy.](examples/table.png)
 
-The two group headings each span two columns; the LaTeX target represents them with `\multicolumn{2}{c}{...}`. This is the first example in the test split.
+Table 3 from [Image-to-Markup Generation with Coarse-to-Fine Attention](https://proceedings.mlr.press/v70/deng17a.html) (ICML 2017), the paper behind [im2markup](https://github.com/harvardnlp/im2markup). Train and Test report perplexity; Match reports image-match accuracy (%).
 
 <details>
 <summary>Show the complete LaTeX target</summary>
 
 ```latex
-\begin{tabular}{lcccc} \hline\hline 
-Characteristics & \multicolumn{2}{c}{5\% Most Affected } & 
-\multicolumn{2}{c}{5\% Least Affected } \\
- of the Group  & Mean & SD & Mean & SD \\ 
-  \hline
-  Log wage & 2.73 & 0.77 & 2.66 & 0.58 \\ 
-  Female & 1.00 & 0.00 & 1.00 & 0.00 \\ 
-  Married & 0.86 & 0.35 & 0.11 & 0.31 \\ 
-  Widowed & 0.06 & 0.23 & 0.03 & 0.18 \\ 
-  Divorced & 0.04 & 0.20 & 0.08 & 0.27 \\ 
-  Separated & 0.01 & 0.11 & 0.01 & 0.10 \\ 
-  Never married & 0.03 & 0.16 & 0.77 & 0.42 \\ 
-  0-8 years completed & 0.02 & 0.15 & 0.01 & 0.11 \\ 
-  High school dropout & 0.11 & 0.31 & 0.02 & 0.16 \\ 
-  High school graduate  & 0.19 & 0.39 & 0.03 & 0.17 \\ 
-  Some college & 0.08 & 0.27 & 0.17 & 0.38 \\ 
-  College graduate & 0.11 & 0.32 & 0.41 & 0.49 \\ 
-  Advanced degree & 0.48 & 0.50 & 0.35 & 0.48 \\ 
-  Northeast & 0.22 & 0.41 & 0.27 & 0.45 \\ 
-  Midwest & 0.30 & 0.46 & 0.26 & 0.44 \\ 
-  South & 0.29 & 0.45 & 0.29 & 0.46 \\ 
-  West & 0.19 & 0.39 & 0.17 & 0.38 \\ 
-  Potential experience & 24.35 & 6.74 & 7.85 & 8.15 \\ 
-%  Estimated rank & 0.49 & 0.29 & 0.49 & 0.29 \\ 
-   \hline\hline
-     \multicolumn{5}{l}{\footnotesize{Note 1: PE estimated from conditional quantile model}}\\
-     \multicolumn{5}{l}{\footnotesize{Note 2: most affected have PE  $< -.43$ and  least affected have PE $> -.05$}}\end{tabular}
+\begin{tabular}{llcccc}
+\toprule
+Model & Ablation & Train &  Test &Match\\
+\midrule
+\textsc{NGram} & & 5.50 & 8.95& - \\
+\textsc{LSTM-LM} & -Enc & 4.13 &   5.22& -\\
+\textsc{Im2Tex}& -RowEnc & 1.08 &  1.18&53.53\\
+\textsc{Im2Tex}& -PosEmbed & 1.03 &  1.12&76.86\\
+\textsc{Im2Tex} & & 1.05 & 1.11&77.46 \\
+\textsc{Im2Tex-C2F} (hard) & & 1.05 & 1.15&74.90 \\
+\bottomrule
+\end{tabular}
 ```
 
 </details>
 
-[Download the LaTeX document](examples/table.tex).
+Download the [table image](examples/table.png) and [complete LaTeX document](examples/table.tex). Compile it with `pdflatex table.tex`, with the `standalone` class and the `times` and `booktabs` packages installed.
 
-## Load an example
+## Load a dataset example
+
+The code below loads the first table in the dataset's test split.
 
 ```bash
 pip install datasets pillow
@@ -66,7 +53,7 @@ tables = load_dataset(
     "yuntian-deng/table2latex-450k", split="test", streaming=True
 )
 example = next(iter(tables))
-example["image"].save("table.png")
+example["image"].save("dataset-table.png")
 print(example["latex"])
 ```
 
@@ -84,7 +71,7 @@ print(example["latex"])
 
 The original flat model predicts `latex_tokenized`; a model with its own tokenizer can use `latex`. Use the same target representation for predictions and references when computing text metrics.
 
-## Render the target
+## Render the loaded target
 
 `latex` contains a table fragment. Put it in a document with the packages used by the dataset renderer:
 
@@ -100,7 +87,7 @@ preamble = r"""\documentclass[12pt]{article}
 \usepackage{booktabs}
 \begin{document}
 """
-Path("table.tex").write_text(
+Path("dataset-table.tex").write_text(
     preamble + example["latex"] + "\n" + r"\end{document}" + "\n",
     encoding="utf-8",
 )
@@ -109,10 +96,10 @@ Path("table.tex").write_text(
 With `pdflatex` and the `amsmath`, `multirow` and `booktabs` packages installed, run:
 
 ```bash
-pdflatex -interaction=nonstopmode -halt-on-error table.tex
+pdflatex -interaction=nonstopmode -halt-on-error dataset-table.tex
 ```
 
-Open `table.pdf` to inspect the target. This document uses `latex`, which already includes the `tabular` wrapper. The original code's `BASIC_SKELETON` template instead takes `latex_body` and supplies that wrapper itself.
+Open `dataset-table.pdf` to inspect the target. This document uses `latex`, which already includes the `tabular` wrapper. The original code's `BASIC_SKELETON` template instead takes `latex_body` and supplies that wrapper itself.
 
 ## Splits
 

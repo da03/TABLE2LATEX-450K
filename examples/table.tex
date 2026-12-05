@@ -1,39 +1,19 @@
-
-\documentclass[12pt]{article}
-\pdfpagewidth 16in
-\pdfpageheight 16in
-\pagestyle{empty}
-\usepackage{amsmath}
-\usepackage{multirow}
+\documentclass[10pt,border=8pt]{standalone}
+\usepackage[OT1]{fontenc}
+\usepackage{times}
 \usepackage{booktabs}
 \begin{document}
-
-\begin{tabular}{lcccc} \hline\hline 
-Characteristics & \multicolumn{2}{c}{5\% Most Affected } & 
-\multicolumn{2}{c}{5\% Least Affected } \\
- of the Group  & Mean & SD & Mean & SD \\ 
-  \hline
-  Log wage & 2.73 & 0.77 & 2.66 & 0.58 \\ 
-  Female & 1.00 & 0.00 & 1.00 & 0.00 \\ 
-  Married & 0.86 & 0.35 & 0.11 & 0.31 \\ 
-  Widowed & 0.06 & 0.23 & 0.03 & 0.18 \\ 
-  Divorced & 0.04 & 0.20 & 0.08 & 0.27 \\ 
-  Separated & 0.01 & 0.11 & 0.01 & 0.10 \\ 
-  Never married & 0.03 & 0.16 & 0.77 & 0.42 \\ 
-  0-8 years completed & 0.02 & 0.15 & 0.01 & 0.11 \\ 
-  High school dropout & 0.11 & 0.31 & 0.02 & 0.16 \\ 
-  High school graduate  & 0.19 & 0.39 & 0.03 & 0.17 \\ 
-  Some college & 0.08 & 0.27 & 0.17 & 0.38 \\ 
-  College graduate & 0.11 & 0.32 & 0.41 & 0.49 \\ 
-  Advanced degree & 0.48 & 0.50 & 0.35 & 0.48 \\ 
-  Northeast & 0.22 & 0.41 & 0.27 & 0.45 \\ 
-  Midwest & 0.30 & 0.46 & 0.26 & 0.44 \\ 
-  South & 0.29 & 0.45 & 0.29 & 0.46 \\ 
-  West & 0.19 & 0.39 & 0.17 & 0.38 \\ 
-  Potential experience & 24.35 & 6.74 & 7.85 & 8.15 \\ 
-%  Estimated rank & 0.49 & 0.29 & 0.49 & 0.29 \\ 
-   \hline\hline
-     \multicolumn{5}{l}{\footnotesize{Note 1: PE estimated from conditional quantile model}}\\
-     \multicolumn{5}{l}{\footnotesize{Note 2: most affected have PE  $< -.43$ and  least affected have PE $> -.05$}}\end{tabular}
-
+\fontsize{9}{10}\selectfont
+\begin{tabular}{llcccc}
+\toprule
+Model & Ablation & Train &  Test &Match\\
+\midrule
+\textsc{NGram} & & 5.50 & 8.95& - \\
+\textsc{LSTM-LM} & -Enc & 4.13 &   5.22& -\\
+\textsc{Im2Tex}& -RowEnc & 1.08 &  1.18&53.53\\
+\textsc{Im2Tex}& -PosEmbed & 1.03 &  1.12&76.86\\
+\textsc{Im2Tex} & & 1.05 & 1.11&77.46 \\
+\textsc{Im2Tex-C2F} (hard) & & 1.05 & 1.15&74.90 \\
+\bottomrule
+\end{tabular}
 \end{document}
